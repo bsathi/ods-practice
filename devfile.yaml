@@ -1,0 +1,36 @@
+schemaVersion: 2.2.0
+metadata:
+  name: ods-practice
+components:
+  - name: tools
+    container:
+      image: quay.io/devfile/universal-developer-image:ubi9-latest
+      memoryRequest: 1Gi
+      memoryLimit: 3Gi
+      cpuRequest: 500m
+      cpuLimit: "2"
+      mountSources: true
+      volumeMounts:
+        - name: m2
+          path: /home/user/.m2
+      endpoints:
+        - name: web
+          targetPort: 8080
+          exposure: public
+          protocol: https
+  - name: m2
+    volume:
+      size: 2Gi
+commands:
+  - id: build
+    exec:
+      component: tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: mvn -B clean package
+      group: {kind: build, isDefault: true}
+  - id: run
+    exec:
+      component: tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: java -jar target/app.jar
+      group: {kind: run, isDefault: true}
